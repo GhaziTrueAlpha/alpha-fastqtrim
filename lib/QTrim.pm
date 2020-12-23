@@ -2,7 +2,7 @@ package QTrim;
 use strict;
 use warnings;
 use Exporter 'import';
-our @EXPORT_OK = qw(trim_quality read_fastq);
+our @EXPORT_OK = qw(trim_quality read_fastq process_single);
 
 sub trim_quality {
     my ($seq, $qual, $cutoff, $window) = @_;
@@ -39,6 +39,28 @@ sub read_fastq {
     die "invalid FASTQ separator for $header\n" unless $plus =~ /^\+/;
     die "sequence/quality length mismatch for $header\n" unless length($seq) == length($qual);
     return { header => $header, seq => $seq, plus => $plus, qual => $qual };
+}
+
+sub process_single {
+    my (%arg) = @_;
+    my ($fh, $out) = @arg{qw(fh out)};
+    my $cutoff = $arg{cutoff} // 20;
+    my $window = $arg{window} // 4;
+    my $minlen = $arg{minlen} // 30;
+    my %stats = (reads => 0, kept => 0, discarded => 0, bases_in => 0, bases_out => 0);
+    while (my $rec = read_fastq($fh)) {
+        $stats{reads}++;
+        $stats{bases_in} += length($rec->{seq});
+        my ($seq, $qual) = trim_quality($rec->{seq}, $rec->{qual}, $cutoff, $window);
+        if (length($seq) < $minlen) {
+            $stats{discarded}++;
+            next;
+        }
+        $stats{kept}++;
+        $stats{bases_out} += length($seq);
+        print {$out} $rec->{header}, "\n", $seq, "\n", $rec->{plus}, "\n", $qual, "\n";
+    }
+    return \%stats;
 }
 
 1;
