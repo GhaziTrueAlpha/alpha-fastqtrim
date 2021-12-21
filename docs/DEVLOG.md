@@ -3,3 +3,6 @@
 ## v0.2.0 — 2020-02-05
 - review add FASTQ record reader with header plus and length checks implementation notes in DEVLOG
 
+## v0.6.0 — 2021-12-21
+- tighten add single-end FASTQ sample with good and quality-failed reads implementation notes in DEVLOG
+
