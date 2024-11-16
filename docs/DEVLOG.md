@@ -6,3 +6,6 @@
 ## v0.6.0 — 2021-12-21
 - tighten add single-end FASTQ sample with good and quality-failed reads implementation notes in DEVLOG
 
+## v0.8.0 — 2024-11-16
+- document add lockstep paired-end processor discarding orphan mates implementation notes in DEVLOG
+
