@@ -9,3 +9,6 @@
 ## v0.8.0 — 2024-11-16
 - document add lockstep paired-end processor discarding orphan mates implementation notes in DEVLOG
 
+## v0.9.0 — 2024-12-02
+- polish add lockstep paired-end processor discarding orphan mates implementation notes in DEVLOG
+
