@@ -12,3 +12,6 @@
 ## v0.9.0 — 2024-12-02
 - polish add lockstep paired-end processor discarding orphan mates implementation notes in DEVLOG
 
+## v0.12.0 — 2026-04-01
+- review add paired CLI outputs help and structured error handling implementation notes in DEVLOG
+
