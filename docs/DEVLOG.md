@@ -15,3 +15,6 @@
 ## v0.12.0 — 2026-04-01
 - review add paired CLI outputs help and structured error handling implementation notes in DEVLOG
 
+## v0.13.0 — 2026-04-12
+- clarify qtrim.pl design notes ahead of v0.14.0
+
