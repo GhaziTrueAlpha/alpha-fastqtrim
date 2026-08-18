@@ -18,3 +18,6 @@
 ## v0.13.0 — 2026-04-12
 - clarify qtrim.pl design notes ahead of v0.14.0
 
+## v0.15.0 — 2026-08-18
+- tighten optimize trimming to running sums and validate quality parameters implementation notes in DEVLOG
+
