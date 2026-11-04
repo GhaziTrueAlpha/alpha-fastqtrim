@@ -23,6 +23,27 @@ like($@, qr/offset/, 'unknown offset rejected');
 eval { trim_quality('ACGT', '!!!!', 20, 4, 64) };
 like($@, qr/out of range/, 'phred64 below zero rejected');
 
+my $crlf = "\@r1 desc\r\nACGT\r\n+r1 desc\r\nIIII\r\n";
+open my $cfh, '<', \$crlf or die "open crlf: $!";
+my $rec = read_fastq($cfh);
+is($rec->{header}, '@r1 desc', 'CRLF header stripped');
+is($rec->{seq}, 'ACGT', 'CRLF sequence parsed');
+is($rec->{plus}, '+r1 desc', 'plus line description preserved');
+is($rec->{qual}, 'IIII', 'CRLF quality parsed');
+ok(!defined read_fastq($cfh), 'EOF returns undef');
+close $cfh;
+
+my $trunc = "\@r1\nACGT\n+\n";
+open my $tfh, '<', \$trunc or die "open truncated: $!";
+eval { read_fastq($tfh) };
+like($@, qr/truncated/, 'truncated record rejected');
+close $tfh;
+my $bad = "r1\nACGT\n+\nIIII\n";
+open my $bfh, '<', \$bad or die "open bad: $!";
+eval { read_fastq($bfh) };
+like($@, qr/invalid FASTQ header/, 'non-@ header rejected');
+close $bfh;
+
 my $single_in =
     "\@a\nACGTACGTAC\n+\nIIIIIIIIII\n" .
     "\@b\nACGT\n+\nIIII\n" .
@@ -39,6 +60,8 @@ is($sstats->{discarded}, 2, 'short and low-quality reads discarded');
 is($sstats->{bases_in}, 22, 'single bases in');
 is($sstats->{bases_out}, 10, 'single bases out');
 is($out, "\@a\nACGTACGTAC\n+\nIIIIIIIIII\n", 'only passing single record emitted');
+eval { process_single(fh => $sin, out => $sout, minlen => -1) };
+like($@, qr/minlen must be/, 'negative minlen rejected');
 
 my $r1_in =
     "\@p1/1\nACGTACGT\n+\nIIIIIIII\n" .
@@ -63,4 +86,15 @@ is($pstats->{bases_in}, 54, 'paired bases in counts both mates');
 is($pstats->{bases_out}, 16, 'paired bases out counts kept mates');
 is($o1, "\@p1/1\nACGTACGT\n+\nIIIIIIII\n", 'mate one output is synchronized');
 is($o2, "\@p1/2\nTGCATGCA\n+\nIIIIIIII\n", 'mate two output is synchronized');
+
+my $m1 = "\@x/1\nACGTACGT\n+\nIIIIIIII\n\@y/1\nACGTACGT\n+\nIIIIIIII\n";
+my $m2 = "\@x/2\nACGTACGT\n+\nIIIIIIII\n";
+my ($mo1, $mo2) = ('', '');
+open my $mi1, '<', \$m1 or die "open m1: $!";
+open my $mi2, '<', \$m2 or die "open m2: $!";
+open my $mo1fh, '>', \$mo1 or die "open mo1: $!";
+open my $mo2fh, '>', \$mo2 or die "open mo2: $!";
+eval { process_paired(fh1 => $mi1, fh2 => $mi2, out1 => $mo1fh, out2 => $mo2fh, cutoff => 20, window => 4, minlen => 8) };
+like($@, qr/different record counts/, 'unequal mate record counts rejected');
+close $_ for $mi1, $mi2, $mo1fh, $mo2fh;
 done_testing();

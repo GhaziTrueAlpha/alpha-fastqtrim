@@ -41,11 +41,15 @@ sub read_fastq {
     my $header = <$fh>;
     return undef unless defined $header;
     chomp $header;
+    $header =~ s/\r\z//;
     my $seq = <$fh>;
     my $plus = <$fh>;
     my $qual = <$fh>;
     die "truncated FASTQ record after: $header\n" unless defined $seq && defined $plus && defined $qual;
-    chomp($seq, $plus, $qual);
+    for ($seq, $plus, $qual) {
+        chomp;
+        s/\r\z//;
+    }
     die "invalid FASTQ header: $header\n" unless $header =~ /^\@/;
     die "invalid FASTQ separator for $header\n" unless $plus =~ /^\+/;
     die "sequence/quality length mismatch for $header\n" unless length($seq) == length($qual);
@@ -59,6 +63,7 @@ sub process_single {
     my $window = $arg{window} // 4;
     my $minlen = $arg{minlen} // 30;
     my $offset = $arg{offset} // 33;
+    die "minlen must be >= 0\n" if $minlen < 0;
     my %stats = (reads => 0, kept => 0, discarded => 0, bases_in => 0, bases_out => 0);
     while (my $rec = read_fastq($fh)) {
         $stats{reads}++;
@@ -82,6 +87,7 @@ sub process_paired {
     my $window = $arg{window} // 4;
     my $minlen = $arg{minlen} // 30;
     my $offset = $arg{offset} // 33;
+    die "minlen must be >= 0\n" if $minlen < 0;
     my %stats = (reads => 0, kept => 0, discarded => 0, bases_in => 0, bases_out => 0);
     while (1) {
         my $r1 = read_fastq($fh1);
