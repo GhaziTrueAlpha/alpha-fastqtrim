@@ -21,3 +21,6 @@
 ## v0.15.0 — 2026-08-18
 - tighten optimize trimming to running sums and validate quality parameters implementation notes in DEVLOG
 
+## v0.19.0 — 2026-11-11
+- expand finalize qtrim version flag stdin input and CLI integration test implementation notes in DEVLOG
+
