@@ -1,18 +1,36 @@
 # QTrim: Streaming FASTQ Quality Trimmer with Paired-End Sync
 
-> Small sequencing labs often need to quality-trim FASTQ files on a server where installing a bioinformatics stack is inconvenient. QTrim is a core-Perl streaming trimmer that cuts at the first failing quality window, filters by minimum length, and keeps paired-end mates in lockstep so no orphan read survives.
+Small sequencing labs often need to quality-trim FASTQ files on a server where installing a bioinformatics stack is inconvenient. QTrim is a core-Perl streaming trimmer that cuts at the first failing quality window, filters by minimum length, and keeps paired-end mates in lockstep so no orphan read survives.
 
-**Stack:** Perl
+**Stack:** Perl  
+**Edition:** Public  
+**Maintainer:** Alpha Insiders
 
-**Status:** v0.19.0 development checkpoint (2026-11-11)
+## Features
+- Sliding-window Phred quality trimming with running-sum O(n) scans
+- Phred+33 and Phred+64 offsets with shared paired-end length filtering
+- Streaming processors with read, kept, discarded, and base-count stats
+- Single-end stdout mode plus paired mode writing explicit mate outputs
 
-## Recent checkpoints
-- v0.14.0 (2026-08-07): add paired CLI outputs help and structured error handling
-- v0.15.0 (2026-08-18): tighten optimize trimming to running sums and validate quality parameters implementation notes in DEVLOG
-- v0.16.0 (2026-09-16): optimize trimming to running sums and validate quality parameters
-- v0.17.0 (2026-10-20): add core trimming and paired processor tests with scalar handles
-- v0.18.0 (2026-11-04): handle CRLF FASTQ input negative minlen and paired record mismatch tests
-- v0.19.0 (2026-11-11): expand finalize qtrim version flag stdin input and CLI integration test implementation notes in DEVLOG
+## Quick start
+```bash
+perl qtrim.pl --cutoff 20 --window 4 --minlen 12 sample/r1.fastq   or   perl qtrim.pl --paired --out1 R1.trim.fastq --out2 R2.trim.fastq sample/r1.fastq sample/r2.fastq   (tests: prove t/qtrim.t)
+```
 
-## Next milestone
-- v1.0.0: finalize qtrim version flag stdin input and CLI integration test
+## Project layout
+- `CHANGELOG.md`
+- `LICENSE`
+- `README.md`
+- `VERSION`
+- `docs/DEVLOG.md`
+- `lib/QTrim.pm`
+- `qtrim.pl`
+- `sample/r1.fastq`
+- `sample/r2.fastq`
+- `t/qtrim.t`
+
+## Versioning
+This repository follows a versioned commit timeline: each commit in the history records a concrete milestone, starting from 0.1.0 up to v1.0.0. See `CHANGELOG.md` for the full release timeline.
+
+## License
+MIT © 2026 Alpha Insiders

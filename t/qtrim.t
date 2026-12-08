@@ -97,4 +97,25 @@ open my $mo2fh, '>', \$mo2 or die "open mo2: $!";
 eval { process_paired(fh1 => $mi1, fh2 => $mi2, out1 => $mo1fh, out2 => $mo2fh, cutoff => 20, window => 4, minlen => 8) };
 like($@, qr/different record counts/, 'unequal mate record counts rejected');
 close $_ for $mi1, $mi2, $mo1fh, $mo2fh;
+
+my $script = "$Bin/../qtrim.pl";
+my $sample_r1 = "$Bin/../sample/r1.fastq";
+my $vpid = open(my $vpipe, '-|', $^X, $script, '--version');
+ok(defined $vpid, 'spawn version CLI');
+my $ver = <$vpipe>;
+close $vpipe;
+is($? >> 8, 0, 'version CLI exits zero');
+is($ver, "qtrim.pl 1.0.0\n", 'version flag prints release');
+my $pid = open(my $pipe, '-|', $^X, $script, '--cutoff', '20', '--window', '4', '--minlen', '12', $sample_r1);
+ok(defined $pid, 'spawn single-end CLI');
+{
+    local $/;
+    my $cli_out = <$pipe>;
+    close $pipe;
+    is($? >> 8, 0, 'CLI exits zero');
+    my @headers = ($cli_out =~ /^\@read/gm);
+    is(scalar(@headers), 1, 'CLI keeps one passing sample read');
+    like($cli_out, qr/^\@read1\/1$/m, 'CLI emits read1 header');
+    unlike($cli_out, qr/read2|read3/, 'CLI drops failed sample reads');
+}
 done_testing();
